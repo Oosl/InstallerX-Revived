@@ -22,15 +22,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
-    steps:
-      - name: Check PR target branch
-        if: >
-          github.event.pull_request.base.ref == 'main' &&
-          github.event.pull_request.user.login != 'wxxsfxyzm'
-        run: |
-          echo "::error::External pull requests must target the 'dev' branch."
-          echo "Please change the base branch from 'main' to 'dev'. You do not need to recreate the pull request."
-          exit 1
+    # steps:
+    #   - name: Check PR target branch
+    #     if: >
+    #       github.event.pull_request.base.ref == 'main' &&
+    #       github.event.pull_request.user.login != 'wxxsfxyzm'
+    #     run: |
+    #       echo "::error::External pull requests must target the 'dev' branch."
+    #       echo "Please change the base branch from 'main' to 'dev'. You do not need to recreate the pull request."
+    #       exit 1
 
   format_check:
     name: Code Style
