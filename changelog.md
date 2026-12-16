@@ -1,0 +1,5 @@
+- auto sync upstream (caccb787) (github-actions[bot])
+- fix: prevent crash when switching from Miuix to Material 3 (wxxsfxyzm)
+- i18n: Translations update from Hosted Weblate (#897) (Weblate (bot))
+- feat(ui): add OS4 glass styling to Miuix settings (wxxsfxyzm)
+- fix: respect target user in uninstall requests (wxxsfxyzm)

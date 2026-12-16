@@ -84,7 +84,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION_TAG: ${{ inputs.version_tag }}
         # Explicitly pass the user input to override the dynamic date version in Gradle
-        run: ./gradlew assembleStableRelease -PVERSION_NAME="$VERSION_TAG"
+        run: ./gradlew assembleStableRelease -PVERSION_NAME="$VERSION_TAG" -PAPP_ID="${{ vars.APP_ID }}"
 
       - name: Name mapping after the version
         id: mapping
