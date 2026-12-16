@@ -25,9 +25,9 @@ import com.rosan.installer.domain.engine.model.install.InstallOption
 import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.InstallerMode
-import com.rosan.installer.ui.icons.AppIcons
-import com.rosan.installer.ui.page.main.installer.InstallerViewAction
-import com.rosan.installer.ui.page.main.installer.InstallerViewModel
+import com.rosan.installer.ui.core.icons.AppIcons
+import com.rosan.installer.ui.feature.installer.InstallerViewAction
+import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.util.hasErrorType
 import org.koin.compose.koinInject
 
@@ -289,7 +289,7 @@ fun rememberErrorSuggestions(
                             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
                                 .setData(Uri.parse("package:$initiatorPackageName"))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            runCatching { context.startActivity(intent) }
+                            val _ = runCatching { context.startActivity(intent) }
                         },
                     ),
                 )

@@ -26,7 +26,8 @@ jobs:
       - name: Check PR target branch
         if: >
           github.event.pull_request.base.ref == 'main' &&
-          github.event.pull_request.user.login != 'wxxsfxyzm'
+          github.event.pull_request.user.login != 'wxxsfxyzm' &&
+          github.event.repository.owner == 'wxxsfxyzm'
         run: |
           echo "::error::External pull requests must target the 'dev' branch."
           echo "Please change the base branch from 'main' to 'dev'. You do not need to recreate the pull request."
@@ -59,9 +60,6 @@ jobs:
           build-scan-publish: false
           cache-read-only: true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
       - name: Check code formatting
         run: ./gradlew spotlessCheck --no-configuration-cache
 
@@ -93,15 +91,13 @@ jobs:
           # Keep read-only to prevent cache poisoning from PRs
           cache-read-only: true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
-      - name: Run Unstable Debug Unit Tests
+      - name: Run Unit Tests
+        # The app runs its Unstable Debug tests; library modules have no flavors and use testDebugUnitTest.
         # Use the same application ID override as the APK build.
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew testUnstableDebugUnitTest --no-configuration-cache -PAPP_ID="com.rosan.installer.x.revived.test"
+        run: ./gradlew testUnstableDebugUnitTest testDebugUnitTest --no-configuration-cache -PAPP_ID="com.rosan.installer.x.revived.test"
 
   build_for_pr:
     name: Build Preview Debug APK
@@ -133,9 +129,6 @@ jobs:
           # Keep read-only to prevent cache poisoning from PRs
           cache-read-only: true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
-
       - name: Build Preview Debug APK
         # Use GITHUB_TOKEN only if strictly necessary for fetching packages
         env:
@@ -150,12 +143,4 @@ jobs:
           path: app/build/outputs/apk/Preview/debug/app-Preview-debug.apk
           if-no-files-found: error
           retention-days: 7
-          archive: false
-
-      - name: Upload mapping
-        uses: actions/upload-artifact@v7
-        with:
-          name: mapping
-          path: app/build/outputs/apk/**/release/mapping.txt
-          retention-days: 15
           archive: false
