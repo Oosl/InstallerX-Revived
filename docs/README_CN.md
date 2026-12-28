@@ -32,7 +32,7 @@ InstallerX Revived 是一款现代 Android 软件包安装器，也是原 [Insta
 - **配置文件：** 定义安装和卸载请求如何处理，包括安装模式、授权覆盖、安装者/请求方信息、目标用户、DexOpt、自动删除、分包选择、黑名单策略和签名门禁。
 - **系统集成：** 可从首页状态卡进入默认安装器页面完成锁定，必要时配合 [InxLocker](https://github.com/Chimioo/InxLocker) 等 LSPosed 模块，也可由高级用户作为系统包管理器替换系统安装器。
 - **现代界面：** Material 3 Expressive 与 Miuix 两套界面，深色模式、动态取色、高级调色板、系统图标包、多彩对话框、标准通知、实时活动，以及在支持的小米设备上以小米超级岛发送通知。
-- **安全控制：** 包名和 SharedUID 黑名单、签名不匹配和未知签名策略门禁、权限预览、安装标志位，以及部分阻止场景的一次性智能建议。
+- **安全控制：** 包名和 SharedUID 黑名单、签名不匹配和未知签名策略门禁、权限预览（含更新时的权限变更）、安装标志位、部分阻止场景的一次性智能建议，以及可关闭的原生架构标签（显示安装包提供的 ABI，例如 arm64-v8a 或 armeabi-v7a、多架构或无原生代码），并在更新会去掉已安装应用架构时给出警告。
 
 ## 支持版本
 
@@ -101,6 +101,21 @@ gpr.key=YOUR_PERSONAL_ACCESS_TOKEN
 ### 无法锁定 InstallerX 为默认安装器？
 
 部分 OEM 系统会严格限制默认安装器。请从首页状态卡进入默认安装器页面后尝试锁定。如果 ROM 仍然阻止锁定，请配合 [InxLocker](https://github.com/Chimioo/InxLocker) 等 LSPosed 模块使用。
+
+### 可以通过脚本或自动化应用锁定默认安装器吗？
+
+可以。发送显式广播，并附带布尔参数 `lock`，`true` 为锁定，`false` 为清除锁定：
+
+```bash
+adb shell am broadcast \
+  -n com.rosan.installer.x.revived/com.rosan.installer.framework.receiver.DefaultInstallerReceiver \
+  -a com.rosan.installer.action.SET_DEFAULT_INSTALLER \
+  --ez lock true
+```
+
+发送方需要持有 `android.permission.DUMP` 权限。ADB shell 和 Root 已持有该权限；其他应用需要在清单中声明，并通过 `adb shell pm grant <包名> android.permission.DUMP` 授予。
+
+该命令使用全局授权方式；开启实验室中的智能授权后，还会依次尝试备选列表。Shizuku 和 Dhizuku 需要事先运行并已授权 InstallerX，因为该命令不会弹出授权请求。
 
 ### HyperOS 提示安装系统应用需要有效安装者？
 

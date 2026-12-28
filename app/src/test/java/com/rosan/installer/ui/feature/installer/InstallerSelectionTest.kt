@@ -530,10 +530,6 @@ class InstallerSelectionTest {
                     null
                 },
             ),
-            deviceCapabilityProvider = stub { name, _ ->
-                check(name == "isSystemApp")
-                true
-            },
         )
 
         fun load(results: List<PackageAnalysisResult>) {
@@ -602,12 +598,16 @@ class InstallerSelectionTest {
             preferSystemIcon = false,
             showLauncherIcon = false,
             userSetLSPosedActive = false,
+            showArchitectureInfo = false,
+            scanBundleArchitectures = false,
             detectXposedModule = false,
             quickOpenLSPosed = false,
             managedInstallerPackages = emptyList(),
             managedBlacklistPackages = emptyList(),
             managedSharedUserIdBlacklist = emptyList(),
             managedSharedUserIdExemptedPackages = emptyList(),
+            uninstallAuthorizer = com.rosan.installer.domain.settings.model.config.Authorizer.Global,
+            uninstallCustomCommand = "",
             uninstallFlags = 0,
             networkSourceMode = com.rosan.installer.domain.settings.model.config.NetworkSourceMode.entries.first(),
             networkSourceModeWarningAcknowledged = false,
@@ -626,7 +626,6 @@ class InstallerSelectionTest {
             labShowFilePath = false,
             labShowInstallInitiator = false,
             labInstallWithoutUserAction = false,
-            labRespectPlatformInstallPolicy = false,
             labShizukuNonAdbInstall = false,
             labEnableAbiOverride = false,
             labTryDifferentArchitecture = false,

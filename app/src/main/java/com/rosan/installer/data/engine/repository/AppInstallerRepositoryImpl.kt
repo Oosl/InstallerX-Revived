@@ -5,7 +5,7 @@ package com.rosan.installer.data.engine.repository
 import android.content.Context
 import android.content.pm.PackageInfo
 import android.os.Build
-import com.rosan.installer.core.env.AppConfig
+import android.os.DeadObjectException
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.data.engine.executor.appinstaller.DhizukuAppInstallerRepoImpl
 import com.rosan.installer.data.engine.executor.appinstaller.NoneAppInstallerRepoImpl
@@ -13,7 +13,6 @@ import com.rosan.installer.data.engine.executor.appinstaller.ProcessAppInstaller
 import com.rosan.installer.data.engine.executor.appinstaller.ShizukuAppInstallerRepoImpl
 import com.rosan.installer.data.engine.executor.appinstaller.ShizukuNonAdbAppInstallerRepoImpl
 import com.rosan.installer.data.engine.executor.appinstaller.SystemAppInstallerRepoImpl
-import com.rosan.installer.data.engine.policy.PlatformInstallPolicyChecker
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.model.install.InstallEntity
 import com.rosan.installer.domain.engine.model.install.InstallMetadata
@@ -42,7 +41,6 @@ class AppInstallerRepositoryImpl(
     private val appSettingsRepo: AppSettingsRepository,
     private val deviceCapabilityProvider: DeviceCapabilityProvider,
     private val postInstallTaskProvider: PostInstallTaskProvider,
-    private val platformInstallPolicyChecker: PlatformInstallPolicyChecker,
     private val selfUpdateRecoveryRepository: SelfUpdateRecoveryRepository,
 ) : AppInstallerRepository {
     override suspend fun resolveInstallerPackageName(config: ConfigModel): String? = executeWithRepo(config, resolveInstallRepo(config)) { repo ->
@@ -53,7 +51,6 @@ class AppInstallerRepositoryImpl(
         config: ConfigModel,
         entities: List<InstallEntity>,
         metadata: InstallMetadata,
-        respectPlatformInstallPolicy: Boolean,
         blacklist: List<String>,
         sharedUserIdBlacklist: List<String>,
         sharedUserIdExemption: List<String>,
@@ -62,42 +59,10 @@ class AppInstallerRepositoryImpl(
     ) = executeWithRepo(config, resolveInstallRepo(config)) { repo ->
         persistSelfUpdatePostInstallState(config, entities, metadata)
 
-        val requestedRespectPlatformInstallPolicy =
-            AppConfig.isRespectPlatformInstallPolicyAvailable &&
-                (
-                    respectPlatformInstallPolicy ||
-                        appSettingsRepo.getBoolean(BooleanSetting.LabRespectPlatformInstallPolicy).first()
-                    )
-        val canCheckPlatformInstallPolicy = canCheckPlatformInstallPolicy(config)
-        val effectiveRespectPlatformInstallPolicy =
-            requestedRespectPlatformInstallPolicy && canCheckPlatformInstallPolicy
-        Timber.tag(TAG).d(
-            "doInstallWork: respectPlatformPolicy=%s, requestedByCaller=%s, requestedEffective=%s, authorizer=%s, source=%s, sourceUid=%s, confidence=%s",
-            effectiveRespectPlatformInstallPolicy,
-            respectPlatformInstallPolicy,
-            requestedRespectPlatformInstallPolicy,
-            config.authorizer,
-            config.initiatorPackageName,
-            config.installSourceUid,
-            config.installSourceConfidence,
-        )
-        if (requestedRespectPlatformInstallPolicy) {
-            if (canCheckPlatformInstallPolicy) {
-                Timber.tag(TAG).d("Running platform install policy checker.")
-                platformInstallPolicyChecker.check(config)
-            } else {
-                Timber.tag(TAG).d(
-                    "Skipping platform policy checker: authorizer=%s, isSystemApp=%s",
-                    config.authorizer,
-                    deviceCapabilityProvider.isSystemApp,
-                )
-            }
-        }
         repo.doInstallWork(
             config,
             entities,
             metadata,
-            effectiveRespectPlatformInstallPolicy,
             blacklist,
             sharedUserIdBlacklist,
             sharedUserIdExemption,
@@ -147,19 +112,6 @@ class AppInstallerRepositoryImpl(
         }
     }
 
-    private fun canCheckPlatformInstallPolicy(config: ConfigModel): Boolean = when (config.authorizer) {
-        Authorizer.Root,
-        Authorizer.Shizuku,
-        Authorizer.Customize,
-        -> true
-
-        Authorizer.None -> deviceCapabilityProvider.isSystemApp
-
-        Authorizer.Dhizuku,
-        Authorizer.Global,
-        -> false
-    }
-
     private companion object {
         const val TAG = "AppInstallerRepository"
     }
@@ -186,23 +138,25 @@ class AppInstallerRepositoryImpl(
     ): T {
         try {
             return action(repo)
-        } catch (e: IllegalStateException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RuntimeException) {
             throw when (repo) {
-                is ShizukuAppInstallerRepoImpl if e.message?.contains("binder haven't been received") == true ->
+                is ShizukuAppInstallerRepoImpl if e.isAuthorizerConnectionLost() ->
                     PrivilegedException(
                         errorType = PrivilegedErrorType.SHIZUKU_NOT_WORK,
                         message = "Shizuku service connection lost during operation.",
                         cause = e,
                     )
 
-                is DhizukuAppInstallerRepoImpl if e.message?.contains("KoinApplication has not been started") == true ->
+                is DhizukuAppInstallerRepoImpl if e.isAuthorizerConnectionLost() ->
                     PrivilegedException(
                         errorType = PrivilegedErrorType.DHIZUKU_NOT_WORK,
                         message = "Dhizuku service connection lost during operation.",
                         cause = e,
                     )
 
-                is ProcessAppInstallerRepoImpl if e.message?.contains("Failed to initialize AppProcess for Hook Mode") == true ->
+                is ProcessAppInstallerRepoImpl if e is IllegalStateException && e.message?.contains("Failed to initialize AppProcess for Hook Mode") == true ->
                     PrivilegedException(
                         errorType = if (config.authorizer == Authorizer.Root) {
                             PrivilegedErrorType.ROOT_NOT_WORK
@@ -261,3 +215,19 @@ class AppInstallerRepositoryImpl(
         else -> ProcessAppInstallerRepoImpl(context, reflect, deviceCapabilityProvider, postInstallTaskProvider, appSettingsRepo)
     }
 }
+
+/**
+ * Whether Shizuku or Dhizuku died while a wrapped binder was in use.
+ *
+ * A call in flight fails with [DeadObjectException], which both wrappers rethrow as a
+ * [RuntimeException]. Later calls find no binder. Dhizuku can also answer before its own
+ * process has finished starting, which surfaces as the Koin message.
+ */
+internal fun RuntimeException.isAuthorizerConnectionLost(): Boolean = cause is DeadObjectException ||
+    (
+        this is IllegalStateException &&
+            (
+                message?.contains("binder haven't been received") == true ||
+                    message?.contains("KoinApplication has not been started") == true
+                )
+        )

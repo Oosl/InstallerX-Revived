@@ -4,7 +4,6 @@ package com.rosan.installer.data.settings.repository
 
 import android.os.Build
 import androidx.datastore.preferences.core.Preferences
-import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.data.settings.local.datastore.AppDataStore
 import com.rosan.installer.data.settings.mapper.resolveUiFamily
 import com.rosan.installer.data.settings.mapper.toLegacyUseMiuix
@@ -103,6 +102,8 @@ class AppSettingsRepositoryImpl(
             preferSystemIcon = prefs[AppDataStore.PREFER_SYSTEM_ICON_FOR_INSTALL] ?: false,
             showLauncherIcon = prefs[AppDataStore.SHOW_LAUNCHER_ICON] ?: true,
             userSetLSPosedActive = prefs[AppDataStore.USER_SET_LSPOSED_ACTIVE] ?: false,
+            showArchitectureInfo = prefs[AppDataStore.SHOW_ARCHITECTURE_INFO] ?: true,
+            scanBundleArchitectures = prefs[AppDataStore.SCAN_BUNDLE_ARCHITECTURES] ?: true,
             detectXposedModule = prefs[AppDataStore.DETECT_XPOSED_MODULE] ?: true,
             quickOpenLSPosed = prefs[AppDataStore.QUICK_OPEN_LSPOSED] ?: true,
 
@@ -128,6 +129,8 @@ class AppSettingsRepositoryImpl(
                 emptyList(),
             ),
             // Uninstaller
+            uninstallAuthorizer = Authorizer.fromValueOrDefault(prefs[AppDataStore.UNINSTALL_AUTHORIZER].orEmpty()),
+            uninstallCustomCommand = prefs[AppDataStore.UNINSTALL_CUSTOM_COMMAND].orEmpty(),
             uninstallFlags = prefs[AppDataStore.UNINSTALL_FLAGS] ?: 0,
             // Network
             networkSourceMode = NetworkSourceMode.fromValue(
@@ -152,9 +155,6 @@ class AppSettingsRepositoryImpl(
             labShowFilePath = prefs[AppDataStore.LAB_SHOW_FILE_PATH] ?: false,
             labShowInstallInitiator = prefs[AppDataStore.LAB_SHOW_INSTALL_INITIATOR] ?: false,
             labInstallWithoutUserAction = prefs[AppDataStore.LAB_INSTALL_WITHOUT_USER_ACTION] ?: false,
-            labRespectPlatformInstallPolicy =
-                AppConfig.isRespectPlatformInstallPolicyAvailable &&
-                    (prefs[AppDataStore.LAB_RESPECT_PLATFORM_INSTALL_POLICY] ?: false),
             labShizukuNonAdbInstall = prefs[AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL] ?: false,
             labEnableAbiOverride = prefs[AppDataStore.LAB_ENABLE_ABI_OVERRIDE] ?: false,
             labTryDifferentArchitecture = prefs[AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE] ?: false,
@@ -201,13 +201,7 @@ class AppSettingsRepositoryImpl(
 
     override suspend fun putBoolean(setting: BooleanSetting, value: Boolean) = appDataStore.putBoolean(booleanKey(setting), value)
 
-    override fun getBoolean(setting: BooleanSetting, default: Boolean): Flow<Boolean> = appDataStore.getBoolean(booleanKey(setting), default).map { value ->
-        if (setting == BooleanSetting.LabRespectPlatformInstallPolicy) {
-            value && AppConfig.isRespectPlatformInstallPolicyAvailable
-        } else {
-            value
-        }
-    }
+    override fun getBoolean(setting: BooleanSetting, default: Boolean): Flow<Boolean> = appDataStore.getBoolean(booleanKey(setting), default)
 
     override suspend fun putNamedPackageList(setting: NamedPackageListSetting, packages: List<NamedPackage>) = appDataStore.putNamedPackageList(namedPackageListKey(setting), packages)
 
@@ -233,6 +227,8 @@ class AppSettingsRepositoryImpl(
         StringSetting.ThemePaletteStyle -> AppDataStore.THEME_PALETTE_STYLE
         StringSetting.ThemeColorSpec -> AppDataStore.THEME_COLOR_SPEC
         StringSetting.Authorizer -> AppDataStore.AUTHORIZER
+        StringSetting.UninstallAuthorizer -> AppDataStore.UNINSTALL_AUTHORIZER
+        StringSetting.UninstallCustomCommand -> AppDataStore.UNINSTALL_CUSTOM_COMMAND
         StringSetting.CustomizeAuthorizer -> AppDataStore.CUSTOMIZE_AUTHORIZER
         StringSetting.ApplyOrderType -> AppDataStore.APPLY_ORDER_TYPE
         StringSetting.LabRootImplementation -> AppDataStore.LAB_ROOT_IMPLEMENTATION
@@ -362,13 +358,15 @@ class AppSettingsRepositoryImpl(
 
         BooleanSetting.LabInstallWithoutUserAction -> AppDataStore.LAB_INSTALL_WITHOUT_USER_ACTION
 
-        BooleanSetting.LabRespectPlatformInstallPolicy -> AppDataStore.LAB_RESPECT_PLATFORM_INSTALL_POLICY
-
         BooleanSetting.LabShizukuNonAdbInstall -> AppDataStore.LAB_SHIZUKU_NON_ADB_INSTALL
 
         BooleanSetting.LabEnableAbiOverride -> AppDataStore.LAB_ENABLE_ABI_OVERRIDE
 
         BooleanSetting.LabTryDifferentArchitecture -> AppDataStore.LAB_TRY_DIFFERENT_ARCHITECTURE
+
+        BooleanSetting.ShowArchitectureInfo -> AppDataStore.SHOW_ARCHITECTURE_INFO
+
+        BooleanSetting.ScanBundleArchitectures -> AppDataStore.SCAN_BUNDLE_ARCHITECTURES
 
         BooleanSetting.DetectXposedModule -> AppDataStore.DETECT_XPOSED_MODULE
 

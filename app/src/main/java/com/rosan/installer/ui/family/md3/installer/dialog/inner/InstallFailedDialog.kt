@@ -34,6 +34,7 @@ import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.chip.Chip
 import com.rosan.installer.ui.util.rememberErrorSuggestions
+import com.rosan.installer.util.isAuthorizerUnavailable
 import kotlinx.coroutines.delay
 
 @Composable
@@ -69,11 +70,22 @@ fun installFailedDialog(viewModel: InstallerViewModel): DialogParams {
         buttons = dialogButtons(
             DialogParamsType.InstallerInstallFailed.id,
         ) {
-            listOf(
-                DialogButton(stringResource(R.string.close)) {
-                    viewModel.dispatch(InstallerViewAction.Close)
-                },
-            )
+            buildList {
+                // Retrying an unavailable authorizer is a basic action, not a smart suggestion.
+                // Keep it next to Close, and skip biometrics because this session already authenticated.
+                if (currentError.isAuthorizerUnavailable()) {
+                    add(
+                        DialogButton(stringResource(R.string.retry)) {
+                            viewModel.dispatch(InstallerViewAction.Install(triggerAuth = false))
+                        },
+                    )
+                }
+                add(
+                    DialogButton(stringResource(R.string.close)) {
+                        viewModel.dispatch(InstallerViewAction.Close)
+                    },
+                )
+            }
         },
     )
 }

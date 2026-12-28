@@ -300,7 +300,6 @@
     <string name="installer_live_channel_short_text_install_failed">Sikertelen</string>
     <string name="installer_uninstall_app">Alkalmazás eltávolítása</string>
     <string name="installer_uninstalling">Eltávolítás</string>
-    <string name="uninstall_authorizer_tip">Az eltávolító mindig az alapértelmezett profilban beállított hitelesítőt használja</string>
     <string name="uninstall_keep_data">Adatok megőrzése</string>
     <string name="uninstall_keep_data_desc">Az alkalmazásadatok és a gyorsítótár megmarad</string>
     <string name="uninstall_all_users">Minden felhasználó számára</string>
@@ -580,5 +579,4 @@
     <string name="lab_http_profile_secure">Csak biztonságos kapcsolatok (HTTPS)</string>
     <string name="lab_http_profile_local">Helyi titkosítatlan szöveg engedélyezése (Localhost)</string>
     <string name="lab_http_profile_all">Összes engedélyezése (Nem biztonságos)</string>
-    <string name="lab_unstable_features">Instabil funkciók</string>
 </resources>

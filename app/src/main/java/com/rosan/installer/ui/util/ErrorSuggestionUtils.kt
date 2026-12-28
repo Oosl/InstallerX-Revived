@@ -22,7 +22,6 @@ import com.rosan.installer.domain.device.model.ShizukuMode
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.model.error.InstallErrorType
 import com.rosan.installer.domain.engine.model.install.InstallOption
-import com.rosan.installer.domain.privileged.model.PrivilegedErrorType
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.InstallerMode
 import com.rosan.installer.ui.core.icons.AppIcons
@@ -276,10 +275,7 @@ fun rememberErrorSuggestions(
                 )
             }
 
-            val initiatorPackageName = config.initiatorPackageName
-            if (error.hasErrorType(InstallErrorType.MISSING_INSTALL_PERMISSION) &&
-                !initiatorPackageName.isNullOrBlank()
-            ) {
+            if (error.hasErrorType(InstallErrorType.MISSING_INSTALL_PERMISSION)) {
                 add(
                     ErrorSuggestion(
                         labelRes = R.string.suggestion_allow_unknown_source,
@@ -287,7 +283,7 @@ fun rememberErrorSuggestions(
                         icon = AppIcons.Settings,
                         onClick = {
                             val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-                                .setData(Uri.parse("package:$initiatorPackageName"))
+                                .setData(Uri.parse("package:${context.packageName}"))
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             val _ = runCatching { context.startActivity(intent) }
                         },
@@ -297,17 +293,6 @@ fun rememberErrorSuggestions(
 
             val isNoneSystemAppMode = config.authorizer == Authorizer.None && !capabilityProvider.isSystemApp
             if (error.hasErrorType(InstallErrorType.MISSING_INSTALL_PERMISSION) && isNoneSystemAppMode) {
-                add(
-                    ErrorSuggestion(
-                        labelRes = R.string.retry,
-                        descriptionRes = R.string.suggestion_retry_install_desc,
-                        icon = AppIcons.Retry,
-                        onClick = { viewModel.dispatch(InstallerViewAction.Install(false)) },
-                    ),
-                )
-            }
-
-            if (error.hasErrorType(PrivilegedErrorType.DHIZUKU_NOT_WORK)) {
                 add(
                     ErrorSuggestion(
                         labelRes = R.string.retry,

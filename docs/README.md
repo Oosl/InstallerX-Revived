@@ -29,10 +29,11 @@ The full user guide, installation instructions, advanced options, system integra
   - **Shizuku:** obtains shell or root capabilities depending on how it is activated, and is usually faster than direct Root.
   - **Dhizuku:** can perform DevicePolicyManager-based operations such as default installer locking and app installation, but is limited for other privileged tasks.
   - **None:** is fully limited by the system, but can silently install when InstallerX is running as the system package installer.
-- **Profiles:** define how installation and uninstallation requests are handled, including install mode, authorizer override, installer/requester metadata, target user, DexOpt, auto-delete behavior, split selection, blacklist policy, and signature gates.
+- **Uninstaller:** choose a separate authorizer in global uninstaller settings or follow the default profile. A custom uninstall command is stored separately from installation commands. With Lab smart authorization on, an unavailable uninstall authorizer falls back to the next one in the fallback list, while a rejection from the system is reported as is.
+- **Profiles:** define how installation requests are handled, including install mode, authorizer override, installer/requester metadata, target user, DexOpt, auto-delete behavior, split selection, blacklist policy, and signature gates.
 - **System integration:** InstallerX can be locked as the default installer from the Home page status card, used with LSPosed modules such as [InxLocker](https://github.com/Chimioo/InxLocker), or installed as a replacement system package manager by advanced users.
 - **Modern UI:** Material 3 Expressive and Miuix interface styles, dark mode, dynamic color, advanced palettes, system icon packs, colorful dialogs, standard notifications, Live Activity, and Xiaomi HyperOS-style island notifications on supported Xiaomi devices.
-- **Safety controls:** package-name and SharedUID blacklists, signature mismatch and unknown-signature policy gates, permission preview, install flags, and one-time smart suggestions for selected blocked cases.
+- **Safety controls:** package-name and SharedUID blacklists, signature mismatch and unknown-signature policy gates, permission preview with permission changes on update, install flags, one-time smart suggestions for selected blocked cases, and an optional native architecture chip (the shipped ABI such as arm64-v8a or armeabi-v7a, multi-ABI, or no native code) with a warning when an update drops the installed app's architecture.
 
 ## Supported Android Versions
 
@@ -101,6 +102,21 @@ Before opening an issue, please read [CONTRIBUTING.md](../CONTRIBUTING.md) for t
 ### I cannot lock InstallerX as the default installer
 
 Some OEM systems strictly control the default package installer. Open the default installer page from the Home page status card and try locking from there. If the ROM still prevents it, use an LSPosed module such as [InxLocker](https://github.com/Chimioo/InxLocker).
+
+### Can I lock the default installer from a script or automation app?
+
+Yes. Send an explicit broadcast with the boolean extra `lock`, where `true` locks and `false` unlocks:
+
+```bash
+adb shell am broadcast \
+  -n com.rosan.installer.x.revived/com.rosan.installer.framework.receiver.DefaultInstallerReceiver \
+  -a com.rosan.installer.action.SET_DEFAULT_INSTALLER \
+  --ez lock true
+```
+
+The sender needs `android.permission.DUMP`. ADB shell and Root already have it. Other apps must declare it in their manifest and be granted it with `adb shell pm grant <package> android.permission.DUMP`.
+
+The command uses the global authorizer, followed by the fallback list when Lab smart authorization is on. Shizuku and Dhizuku must already be running and have granted InstallerX permission, because the command never opens their permission dialogs.
 
 ### HyperOS says installing system apps requires a valid installer
 

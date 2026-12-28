@@ -49,6 +49,7 @@ import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.miuix.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.family.miuix.widgets.InstallerMiuixTopAppBar
 import com.rosan.installer.ui.family.miuix.widgets.installerMiuixTopBarScroll
+import com.rosan.installer.ui.feature.settings.preferred.OpenBackupDocument
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewAction
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewEvent
 import com.rosan.installer.ui.feature.settings.preferred.PreferredViewModel
@@ -57,6 +58,7 @@ import com.rosan.installer.ui.miuix.widgets.InstallerMiuixBackdropSurface
 import com.rosan.installer.ui.miuix.widgets.MiuixNavigationItemWidget
 import com.rosan.installer.ui.miuix.widgets.MiuixSettingsTipCard
 import com.rosan.installer.ui.miuix.widgets.MiuixSwitchWidget
+import com.rosan.installer.ui.miuix.widgets.rememberMiuixPageContentInsets
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
 import com.rosan.installer.ui.util.OnLifecycleEvent
@@ -142,7 +144,7 @@ fun MiuixPreferredPage(
     }
 
     val restoreLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
+        contract = OpenBackupDocument,
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         coroutineScope.launch {
@@ -210,6 +212,7 @@ fun MiuixPreferredPage(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = rememberMiuixPageContentInsets(),
         topBar = {
             InstallerMiuixTopAppBar(
                 useOs4 = useOs4,
@@ -348,7 +351,7 @@ fun MiuixPreferredPage(
                             title = stringResource(R.string.backup_settings_restore),
                             summary = stringResource(R.string.backup_settings_restore_desc),
                             enabled = !uiState.backupBusy,
-                            onClick = { restoreLauncher.launch(arrayOf("application/json", "text/json", "*/*")) },
+                            onClick = { restoreLauncher.launch(Unit) },
                         )
                     }
                 }

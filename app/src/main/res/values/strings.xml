@@ -199,6 +199,11 @@
     <string name="config_show_signature_info_on_match_desc">Show signature notices for matching signatures and new installs</string>
     <string name="config_show_signature_details">Show signature details</string>
     <string name="config_show_signature_details_desc">Show certificate summaries, verified schemes, warnings, and errors in signature notices</string>
+    <string name="installer_settings_architecture_detection">Architecture Detection</string>
+    <string name="config_show_architecture_info">Show app architecture</string>
+    <string name="config_show_architecture_info_desc">Show the native architectures in the package and warn when an update drops the one in use.</string>
+    <string name="config_scan_bundle_architectures">Analyze split package architectures</string>
+    <string name="config_scan_bundle_architectures_desc">Scan the APKs inside APKM, XAPK, and APKS files. Large files with compressed APKs may take longer to analyze. When off, architecture info may be missing or incomplete.</string>
     <string name="config_detect_xposed_module">Detect Xposed modules</string>
     <string name="config_detect_xposed_module_desc">Detect and show Xposed module info during installation</string>
     <string name="config_quick_open_lsposed">Quickly open LSPosed</string>
@@ -276,6 +281,13 @@
     <string name="unlock_default_installer_desc">Unset InstallerX Revived as the default installer to install APKs</string>
     <string name="unlock_default_installer_success">Successfully unset as default installer</string>
     <string name="unlock_default_installer_failed">Couldn\'t unset as default installer</string>
+    <string name="default_installer_changed_with">Default installer changed using %1$s instead</string>
+    <string name="default_installer_change_failed">Couldn\'t change the default installer: %1$s</string>
+    <string name="default_installer_lsposed_managed">The Xposed module manages the default installer, so there is nothing to change</string>
+    <string name="default_installer_unchanged">Couldn\'t confirm the default installer changed</string>
+    <string name="default_installer_no_authorizer">No authorizer was available to change the default installer</string>
+    <string name="default_installer_missing_lock_extra">Specify whether to lock or unlock with the boolean extra \"lock\"</string>
+    <string name="default_installer_timed_out">No authorizer answered in time</string>
     <string name="locking_default_installer">Setting as default installer…</string>
     <string name="unlocking_default_installer">Unsetting default installer…</string>
     <string name="details">Details</string>
@@ -300,9 +312,7 @@
     <string name="authorizer_customization">Authorizer Tweaks</string>
     <string name="authorizer_customization_desc">Fine-tune options for supported authorizers</string>
     <string name="config_try_multiple_authorizers_on_install">Smart authorization</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">When the authorizer selected by the profile is unavailable, try enabled authorizers in order</string>
-    <string name="lab_respect_platform_install_policy">Respect Platform Install Policy</string>
-    <string name="lab_respect_platform_install_policy_desc">Apply Android PackageInstaller source permission and user restriction checks before installing. Not available for Dhizuku or no-privilege installs</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">When the authorizer selected for installation or uninstallation is unavailable, try enabled authorizers in order</string>
     <string name="config_smart_authorizer_fallback_list">Fallback authorizer list</string>
     <string name="config_smart_authorizer_fallback_list_desc">Select and sort fallback authorizers.\nSelected authorization order: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Select at least one item. Drag to sort.</string>
@@ -329,7 +339,6 @@
     <string name="config_install_mode_ignore">Ignore</string>
     <string name="config_auto_approve_session">Auto-approve session installs</string>
     <string name="config_auto_approve_session_desc">Silently approve session install requests from target apps</string>
-    <string name="config_auto_approve_session_disabled_desc">Unavailable when Respect platform policy is enabled</string>
     <string name="config_auto_approve_session_warning">Enabling this switch allows apps within this profile\'s scope to silently install apps without explicit user authorization. Enable it with caution.</string>
     <string name="config_install_show_toast">Show Toast</string>
     <string name="config_install_show_toast_desc">Controls whether to show toast after install</string>
@@ -338,7 +347,6 @@
     <string name="config_toast_mode_always">Always show Toast</string>
     <string name="config_customize_install_reason">Customize Install Reason</string>
     <string name="config_customize_install_reason_desc">Specify the install reason for newly installed apps. Selecting "User" usually lets the launcher create a desktop icon.</string>
-    <string name="config_customize_install_reason_disabled_desc">When Respect platform policy is enabled, defaults to User</string>
     <string name="config_install_reason">Install Reason</string>
     <string name="config_install_reason_unknown">Unknown Reason</string>
     <string name="config_install_reason_policy">Device Policy</string>
@@ -347,7 +355,6 @@
     <string name="config_install_reason_user">User</string>
     <string name="config_customize_package_source">Customize Package Source</string>
     <string name="config_customize_package_source_desc">Specify the source of the package, Local File or Download File will face more restrictions</string>
-    <string name="config_customize_package_source_disabled_desc">When Respect platform policy is enabled, filled automatically from the source</string>
     <string name="config_package_source">Package Source</string>
     <string name="config_package_source_unspecified">Unspecified</string>
     <string name="config_package_source_other">Other</string>
@@ -502,6 +509,11 @@
     <string name="tag_sdk" translatable="false">SDK</string>
     <string name="tag_arch_32">32-Bit</string>
     <string name="tag_arch_emulated">Arch Emulated</string>
+    <string name="tag_arch_universal">Multi-ABI</string>
+    <string name="tag_arch_none">No native code</string>
+    <string name="installer_prepare_arch_info">Native libraries: %1$s</string>
+    <string name="installer_prepare_arch_none_notice">This package contains no native libraries, so it is not tied to a CPU architecture.</string>
+    <string name="installer_prepare_arch_changed_notice">The installed app runs with %1$s, which this package does not include. The architecture will change after this update.</string>
     <string name="installer_prepare_arch_32_notice">This app will run in 32-bit mode. This may increase memory usage or reduce performance on 64-bit devices</string>
     <string name="installer_prepare_arch_mismatch_notice">The app architecture (%1$s) does not match your device (%2$s). It will run via translation. Installation or execution is not guaranteed, and issues like overheating or crashes may occur</string>
     <string name="tag_identical">Identical</string>
@@ -608,7 +620,8 @@
     <string name="installer_live_channel_short_text_install_failed">Failed</string>
     <string name="installer_uninstall_app">Uninstall App</string>
     <string name="installer_uninstalling">Uninstalling</string>
-    <string name="uninstall_authorizer_tip">Uninstaller always use authorizer set in default profile</string>
+    <string name="uninstall_authorizer">Uninstall authorizer</string>
+    <string name="uninstall_authorizer_default">Follow default profile</string>
     <string name="uninstall_keep_data">Keep Data</string>
     <string name="uninstall_keep_data_desc">App data and cache will be retained</string>
     <string name="uninstall_all_users">For All Users</string>
@@ -702,6 +715,7 @@
     <string name="installer_module_author_label">Author: </string>
     <string name="exception_install_failed_unknown">Unknown error</string>
     <string name="exception_install_failed_all_authorizers_failed">All authorizers failed</string>
+    <string name="exception_install_failed_result_timeout">The system did not report an installation result in time. Check whether the app was installed before trying again</string>
     <string name="exception_resolve_failed">Resolve URI failed</string>
     <string name="exception_resolve_failed_link_not_valid">This link does not contain a valid file</string>
     <string name="exception_resolve_failed_range_required">Stream only mode requires a stable, seekable HTTP range source</string>
@@ -768,9 +782,11 @@
     <string name="exception_uninstall_failed_internal_error">Package Manager internal error</string>
     <string name="exception_uninstall_failed_aborted">Uninstallation cancelled by user</string>
     <string name="exception_uninstall_failed_device_policy">Uninstallation blocked by device policy</string>
+    <string name="exception_uninstall_failed_user_restricted">The system blocked the uninstallation of this app</string>
     <string name="exception_uninstall_failed_owner_blocked">Uninstallation blocked by owner</string>
     <string name="exception_uninstall_failed_used_shared_library">Uninstallation blocked because the app is used as a shared library</string>
     <string name="exception_uninstall_failed_app_pinned">Uninstallation blocked because the app is pinned</string>
+    <string name="exception_uninstall_failed_result_timeout">The system did not report an uninstallation result in time. Check whether the app was uninstalled before trying again</string>
     <string name="exception_package_manager_name_not_found">Package name not found</string>
     <string name="exception_shizuku_not_work">Please activate Sui or Shizuku and grant permission</string>
     <string name="exception_dhizuku_not_work">Please activate Dhizuku and grant permission</string>
@@ -820,6 +836,12 @@
     <string name="show_intelligent_suggestion_desc">Show smart suggestions on install failure</string>
     <string name="permission_list">Permission List</string>
     <string name="permission_list_desc">List of permissions requested by the package being installed</string>
+    <string name="permission_list_added">%1$d added</string>
+    <string name="permission_list_removed">%1$d removed</string>
+    <string name="permission_list_changed">%1$d added, %2$d removed</string>
+    <string name="permission_added">Added</string>
+    <string name="permission_added_dangerous">Added, dangerous</string>
+    <string name="permission_removed">Removed</string>
     <string name="installer_oppo_related">OPPO related</string>
     <string name="installer_show_oem_special">Show OEM extra info</string>
     <string name="installer_show_oem_special_desc">Show OEM APK information in the install dialog. If an APK requires a newer Oplus OS SDK than this device has, show an error and disable installation.</string>
@@ -964,7 +986,6 @@
     <string name="lab_update_github_proxy_7ed">7ED Proxy</string>
     <string name="lab_update_github_proxy_custom">Custom GHProxy</string>
     <string name="lab_update_github_proxy_url">Custom URL</string>
-    <string name="lab_unstable_features">Unstable features</string>
     <string name="lab_compatibility">Compatibility</string>
     <string name="lab_enable_abi_override">Try translation</string>
     <string name="lab_enable_abi_override_desc">Try installing native libraries within the same architecture family. Requires system support</string>
@@ -982,6 +1003,8 @@
     <string name="lab_mi_island_countdown_desc">Sets the XMSF network block duration. Only applies to Shizuku. Modify only if you understand the consequences!</string>
     <string name="lab_tap_icon_to_share">Tap icon to share apk</string>
     <string name="lab_tap_icon_to_share_desc">Tap icon on the prepare page to share installation packages</string>
+    <string name="analyzer_settings">Analyzer Settings</string>
+    <string name="analyzer_settings_desc">Choose what to check and show when analyzing packages</string>
     <string name="notification_settings">Notification Settings</string>
     <string name="notification_settings_desc">Customize the appearance of installation progress notifications</string>
     <string name="notification_style">Notification Style</string>

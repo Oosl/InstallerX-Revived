@@ -7,12 +7,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.core.bitmask.addFlag
 import com.rosan.installer.core.bitmask.hasFlag
 import com.rosan.installer.core.bitmask.removeFlag
-import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.domain.engine.model.install.SessionMode
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
 import com.rosan.installer.domain.engine.model.install.sourcePath
@@ -60,7 +58,6 @@ class InstallerViewModel(
     private val getAppIcon: GetAppIconUseCase,
     private val getAppIconColor: GetAppIconColorUseCase,
     private val getAppLabel: GetAppLabelUseCase,
-    private val deviceCapabilityProvider: DeviceCapabilityProvider,
 ) : ViewModel() {
 
     // Event channel for one-off side effects (e.g. Toasts)
@@ -104,6 +101,7 @@ class InstallerViewModel(
                 checkAppSignature = prefs.checkAppSignature,
                 showSignatureInfoOnMatch = prefs.showSignatureInfoOnMatch,
                 showSignatureDetails = prefs.showSignatureDetails,
+                showArchitectureInfo = prefs.showArchitectureInfo,
                 detectXposedModule = prefs.detectXposedModule,
                 quickOpenLSPosed = prefs.quickOpenLSPosed,
                 autoSilentInstall = prefs.autoSilentInstall,
@@ -136,7 +134,6 @@ class InstallerViewModel(
     private var autoInstallJob: Job? = null
     private val settingsLoadingJob: Job
     private var collectRepoJob: Job? = null
-    private var unknownSourcePermissionLabelPackageName: String? = null
 
     init {
         settingsLoadingJob = loadInitialSettings()
@@ -166,7 +163,6 @@ class InstallerViewModel(
         val newConfig = updateBlock(_localState.value.config)
         session.config = newConfig
         _localState.update { it.copy(config = newConfig) }
-        fetchUnknownSourcePermissionAppLabel(newConfig)
     }
 
     fun dispatch(action: InstallerViewAction) {
@@ -393,16 +389,13 @@ class InstallerViewModel(
                 config = session.config, // Synchronize the entire ConfigModel to UI state
                 currentPackageName = null,
                 initiatorAppLabel = null, // Reset label on new session
-                unknownSourcePermissionAppLabel = null,
                 analysisResults = session.analysisResults,
                 displayIcons = it.displayIcons.filterKeys { key -> key in validPackages } + analysedIcons,
                 error = session.error,
             )
         }
 
-        unknownSourcePermissionLabelPackageName = null
         fetchInitiatorAppLabel(session.config.initiatorPackageName)
-        fetchUnknownSourcePermissionAppLabel(session.config)
 
         collectRepoJob?.cancel()
         autoInstallJob?.cancel()
@@ -688,6 +681,7 @@ class InstallerViewModel(
     }.toMap()
 
     private fun toast(message: String) = _uiEvents.tryEmit(InstallerViewEvent.ShowToast(message))
+
     private fun toast(@StringRes resId: Int) = _uiEvents.tryEmit(InstallerViewEvent.ShowToastRes(resId))
 
     private fun close() {
@@ -983,26 +977,6 @@ class InstallerViewModel(
             // Await the result from the clean domain use case
             val label = getAppLabel(packageName)
             _localState.update { it.copy(initiatorAppLabel = label) }
-        }
-    }
-
-    private fun fetchUnknownSourcePermissionAppLabel(config: ConfigModel) {
-        val packageName = if (config.authorizer == Authorizer.None && !deviceCapabilityProvider.isSystemApp) {
-            BuildConfig.APPLICATION_ID
-        } else {
-            config.initiatorPackageName
-        }
-        if (packageName.isNullOrBlank()) {
-            unknownSourcePermissionLabelPackageName = null
-            _localState.update { it.copy(unknownSourcePermissionAppLabel = null) }
-            return
-        }
-        if (unknownSourcePermissionLabelPackageName == packageName) return
-
-        unknownSourcePermissionLabelPackageName = packageName
-        viewModelScope.launch {
-            val label = getAppLabel(packageName)
-            _localState.update { it.copy(unknownSourcePermissionAppLabel = label) }
         }
     }
 }

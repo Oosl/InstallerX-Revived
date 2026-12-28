@@ -542,7 +542,6 @@
     <string name="installer_splits_only_tip">Выбран только split APKs. Они будут добавлены в существующее приложение</string>
     <string name="installer_install_confirm">Подтверждение установки</string>
     <string name="installer_notification_tap_to_disable">Нажмите на сервисных уведомлениях для их отключения</string>
-    <string name="uninstall_authorizer_tip">Деинсталлятор всегда использует авторизатор, заданный в профиле по умолчанию</string>
     <string name="uninstall_all_users_disabled">Удаление для всех пользователей было отключено</string>
     <string name="uninstall_system_app_disabled">Удаление системных приложений было отключено</string>
     <string name="uninstall_call_uninstaller">Вызвать деинсталлятор</string>
@@ -578,7 +577,6 @@
     <string name="lab_http_profile_secure">Только безопасные соединения (HTTPS)</string>
     <string name="lab_http_profile_local">Разрешить открытый текст локально</string>
     <string name="lab_http_profile_all">Разрешить всё (небезопасно)</string>
-    <string name="lab_unstable_features">Нестабильные функции</string>
     <string name="uninstaller_settings_desc">Изменить глобальные настройки деинсталлятора</string>
     <string name="open_source_license_settings_description">Просмотр сторонних библиотек с открытым исходным кодом и их лицензии</string>
     <string name="debug">Отладка</string>
@@ -822,7 +820,7 @@
     <string name="locking_default_installer">Установка как инсталлятором по умолчанию…</string>
     <string name="unlocking_default_installer">Отмена установщиком по умолчанию…</string>
     <string name="config_try_multiple_authorizers_on_install">Умная авторизация</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">Если выбранный авторизатор недоступен, пробовать другие включенные методы по порядку</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">Если авторизатор, выбранный для установки или удаления, недоступен, попробуйте по очереди включенные авторизаторы</string>
     <string name="config_smart_authorizer_fallback_list">Список резервных авторизаторов</string>
     <string name="config_smart_authorizer_fallback_list_desc">Выбрать и отсортировать резервных авторизаторов.\nВыбранный порядок авторизации: %1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">Выберите хотя бы один элемент. Перетаскивайте для сортировки.</string>
@@ -866,8 +864,6 @@
     <string name="config_show_signature_info_on_match_desc">Показывать уведомления при совпадении подписей и новых установках</string>
     <string name="tag_signature_rotation">Ротация подписей</string>
     <string name="tag_signature_rotation_unconfirmed">Заявлена ротация</string>
-    <string name="lab_respect_platform_install_policy_desc">Проверять разрешения источника PackageInstaller и ограничения пользователя перед установкой. Недоступно для Dhizuku или установок без привилегий</string>
-    <string name="lab_respect_platform_install_policy">Соблюдайте политику установки платформы</string>
     <string name="pre_approve">Предварительное одобрение</string>
     <string name="installer_waiting_unknown_source">Разрешить неизвестные источники</string>
     <string name="installer_waiting_unknown_source_desc">Предоставить %1$s разрешение \"Устанавливать неизвестные программы\"</string>
@@ -902,15 +898,12 @@
     <string name="unarchive_action_app_settings">Настройки приложения</string>
     <string name="config_auto_approve_session">Автоодобрение сеансов установки</string>
     <string name="config_auto_approve_session_desc">Тихо одобрять запросы на установление сеанса от целевых приложений</string>
-    <string name="config_auto_approve_session_disabled_desc">Недоступно, когда включено Уважать политику платформы</string>
     <string name="config_auto_approve_session_warning">Включение этой функции разрешает приложениям в области действия профиля фоновую установку без запроса пользователя. Действуйте с осторожностью.</string>
     <string name="install_confirm_approved_toast">Утвержден %1$s\'s запрос на установку</string>
     <string name="exception_uninstall_failed_used_shared_library">Удаление невозможно, приложение является общей библиотекой</string>
     <string name="exception_uninstall_failed_app_pinned">Удаление невозможно, так как приложение закреплено</string>
     <string name="installer_result_pending">Идет другая установка. Повторите попытку позже.</string>
     <string name="config_declare_installer_system_default_desc">По умолчанию используется инициатор установки</string>
-    <string name="config_customize_install_reason_disabled_desc">Когда включено Уважать политику платформы, по умолчанию используется Пользователь</string>
-    <string name="config_customize_package_source_disabled_desc">Когда включено Уважать политику платформы, заполняется автоматически из источника</string>
     <string name="config_authorizer_command_desc">Команда: %1$s</string>
     <string name="dhizuku_unsupported_desc">Dhizuku не поддерживается</string>
     <string name="install_comparison_display_behavior">Поведение отображения сравнения данных</string>
@@ -1005,4 +998,16 @@
     <string name="theme_settings_miuix_os_version">Miuix UI версия</string>
     <string name="theme_settings_miuix_os3">OS3</string>
     <string name="theme_settings_miuix_os4">OS4</string>
+    <string name="default_installer_changed_with">По умолчанию установщик изменён, вместо него используется %1$s</string>
+    <string name="default_installer_change_failed">Не удалось изменить установщик по умолчанию: %1$s</string>
+    <string name="default_installer_lsposed_managed">Модуль Xposed управляет установщиком по умолчанию, поэтому ничего менять не нужно</string>
+    <string name="default_installer_unchanged">Не удалось подтвердить изменение установщика по умолчанию</string>
+    <string name="default_installer_no_authorizer">Авторизатор не был доступен для изменения установщика по умолчанию</string>
+    <string name="default_installer_missing_lock_extra">Укажите, следует ли заблокировать или разблокировать, с помощью логического параметра \"lock\"</string>
+    <string name="default_installer_timed_out">Авторизатор не ответил вовремя</string>
+    <string name="uninstall_authorizer">Деинсталлировать авторизатор</string>
+    <string name="uninstall_authorizer_default">Следуйте профилю по умолчанию</string>
+    <string name="exception_install_failed_result_timeout">Система не вовремя сообщила о результатах установки. Проверьте, было ли установлено приложение, прежде чем повторить попытку</string>
+    <string name="exception_uninstall_failed_user_restricted">Система заблокировала удаление этого приложения</string>
+    <string name="exception_uninstall_failed_result_timeout">Система не вовремя сообщила о результате удаления. Проверьте, была ли удалена программа, прежде чем повторить попытку</string>
 </resources>

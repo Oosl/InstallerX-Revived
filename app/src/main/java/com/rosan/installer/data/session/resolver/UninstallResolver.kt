@@ -13,10 +13,12 @@ import android.os.UserHandle
 import com.rosan.installer.domain.engine.model.install.UninstallFlags
 import com.rosan.installer.domain.engine.repository.AppInstallerRepository
 import com.rosan.installer.domain.engine.usecase.GetAppIconColorUseCase
+import com.rosan.installer.domain.engine.usecase.GetSmartAuthorizerCandidatesUseCase
+import com.rosan.installer.domain.engine.usecase.withAuthorizerFallback
 import com.rosan.installer.domain.session.model.UninstallInfo
+import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.ConfigModel
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
-import com.rosan.installer.domain.settings.repository.BooleanSetting
 import kotlinx.coroutines.flow.first
 
 class UninstallResolver(
@@ -25,23 +27,34 @@ class UninstallResolver(
     private val appSettingsRepo: AppSettingsRepository,
     private val getAppColor: GetAppIconColorUseCase,
     private val appInstaller: AppInstallerRepository,
+    private val getSmartAuthorizerCandidates: GetSmartAuthorizerCandidatesUseCase,
 ) {
     data class Result(val config: ConfigModel, val uninstallInfo: UninstallInfo)
 
     suspend fun resolve(activity: Activity, sessionId: String, packageName: String): Result {
         val userId = resolveUninstallUser(activity.intent)
-        val resolvedConfig = configResolver.resolve(activity)
-        val pm = context.packageManager
-        val packageInfo = appInstaller.getUninstallPackageInfo(
-            config = resolvedConfig,
-            packageName = packageName,
-            userId = userId,
-            flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                PackageManager.MATCH_ARCHIVED_PACKAGES
-            } else {
-                0L
-            },
+        val prefs = appSettingsRepo.preferencesFlow.first()
+        val preferredConfig = configResolver.resolve(activity).withUninstallAuthorizer(
+            prefs.uninstallAuthorizer,
+            prefs.uninstallCustomCommand,
         )
+        val pm = context.packageManager
+        // The query needs the same backend as the uninstall, so an unavailable one is skipped here first.
+        val (resolvedConfig, packageInfo) = withAuthorizerFallback(
+            preferredConfig,
+            getSmartAuthorizerCandidates(preferredConfig),
+        ) { attemptConfig ->
+            attemptConfig to appInstaller.getUninstallPackageInfo(
+                config = attemptConfig,
+                packageName = packageName,
+                userId = userId,
+                flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    PackageManager.MATCH_ARCHIVED_PACKAGES
+                } else {
+                    0L
+                },
+            )
+        }
         val appInfo = checkNotNull(packageInfo.applicationInfo) { "Missing application info for $packageName" }
         val isArchived = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && appInfo.isArchived
 
@@ -54,7 +67,7 @@ class UninstallResolver(
             resolvedConfig
         }
 
-        val color = if (appSettingsRepo.getBoolean(BooleanSetting.UiDynColorFollowPkgIcon, false).first()) {
+        val color = if (prefs.useDynColorFollowPkgIcon) {
             getAppColor(
                 sessionId = sessionId,
                 packageName = packageName,
@@ -90,6 +103,15 @@ class UninstallResolver(
         val allowedRequestFlags = UninstallFlags.DELETE_ARCHIVE or UninstallFlags.DELETE_KEEP_DATA
         return requestDeleteFlags and allowedRequestFlags
     }
+}
+
+internal fun ConfigModel.withUninstallAuthorizer(selection: Authorizer, command: String): ConfigModel = when (selection) {
+    Authorizer.Global -> this
+
+    // Keep the already resolved default profile, including its custom command.
+    Authorizer.Customize -> copy(authorizer = selection, customizeAuthorizer = command)
+
+    else -> copy(authorizer = selection, customizeAuthorizer = "")
 }
 
 /** The requested user takes precedence over the process user, never the installation profile. */

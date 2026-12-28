@@ -59,7 +59,10 @@ import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.framework.auth.safeBiometricAuthOrThrow
 import com.rosan.installer.framework.packageupdate.SelfUpdateRecoveryManager
 import com.rosan.installer.util.getErrorMessage
+import com.rosan.installer.util.isAuthorizerUnavailable
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +70,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -370,11 +374,16 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         val checkSourceStamp = appSettingsRepo.getBoolean(BooleanSetting.CheckSourceStamp, true).first()
         Timber.d("[id=$sessionId] Source stamp analysis enabled: $checkSourceStamp")
 
+        val scanNestedArchitectures = appSettingsRepo.getBoolean(BooleanSetting.ShowArchitectureInfo, true).first() &&
+            appSettingsRepo.getBoolean(BooleanSetting.ScanBundleArchitectures, true).first()
+        Timber.d("[id=$sessionId] Nested architecture scan enabled: $scanNestedArchitectures")
+
         val extra = AnalyseExtraEntity(
             cacheDirectory = cacheDirectory,
             isModuleFlashEnabled = isModuleEnabled,
             checkAppSignature = checkAppSignature,
             checkSourceStamp = checkSourceStamp,
+            scanNestedArchitectures = scanNestedArchitectures,
         )
 
         val materializedSources = mutableSetOf<AnalysisMaterializationKey>()
@@ -468,12 +477,13 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
     ).first().let { BiometricAuthMode.fromValueOrDefault(it) }
 
     private suspend fun handleSingleInstall(triggerAuth: Boolean, background: Boolean) {
+        val isRetry = session.progress.first() is ProgressEntity.InstallFailed
         executeSingleInstall(
             session = session,
             triggerAuth = triggerAuth,
             background = background,
             authenticate = { requestUserBiometricAuthentication(true) },
-            performInstall = ::performInstallLogic,
+            performInstall = { keepRetryVisible(isRetry, install = ::performInstallLogic) },
         )
     }
 
@@ -727,7 +737,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         if (!isCallerVerified) {
             Timber.w(
                 "[id=$sessionId] Caller identity is unavailable for platform session " +
-                    "$sysSessionId; requiring an explicit user decision.",
+                    "$sysSessionId; relying on its recorded installer ${unresolvedDetails.installerPackageName}.",
             )
         }
         val details = unresolvedDetails.copy(isCallerVerified = isCallerVerified)
@@ -755,10 +765,12 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         session.confirmationDetails.value = details
         session.confirmationState.value = ConfirmationState.AwaitingDecision(details)
 
-        val canAutoApproveSession =
-            isCallerVerified &&
-                session.config.autoApproveSession &&
-                !appSettingsRepo.getBoolean(BooleanSetting.LabRespectPlatformInstallPolicy, false).first()
+        val canAutoApproveSession = shouldAutoApproveSession(
+            requestType = requestType,
+            isCallerVerified = isCallerVerified,
+            installerPackageName = details.installerPackageName,
+            configAutoApproveSession = session.config.autoApproveSession,
+        )
 
         if (canAutoApproveSession) {
             Timber.d("[id=$sessionId] resolveConfirmInstall: Auto approving system session $sysSessionId.")
@@ -1059,6 +1071,30 @@ internal suspend fun executeSingleInstall(
     performInstall()
 }
 
+/**
+ * Delays an immediate authorizer failure on a retry.
+ *
+ * Session progress keeps only the latest state, so a failure within a few milliseconds replaces
+ * the installing state before it is shown and the retry looks like it did nothing.
+ */
+internal suspend fun keepRetryVisible(
+    isRetry: Boolean,
+    timeSource: TimeSource = TimeSource.Monotonic,
+    install: suspend () -> Unit,
+) {
+    val startedAt = timeSource.markNow()
+    try {
+        install()
+    } catch (error: Exception) {
+        if (isRetry && error.isAuthorizerUnavailable()) {
+            delay(MIN_RETRY_VISIBLE_DURATION - startedAt.elapsedNow())
+        }
+        throw error
+    }
+}
+
+private val MIN_RETRY_VISIBLE_DURATION = 500.milliseconds
+
 internal fun shouldRequireInstallBiometricAuth(
     globalMode: BiometricAuthMode,
     configRequireBiometricAuth: Boolean,
@@ -1067,6 +1103,25 @@ internal fun shouldRequireInstallBiometricAuth(
     BiometricAuthMode.Enable -> true
     BiometricAuthMode.FollowConfig -> configRequireBiometricAuth
 }
+
+/**
+ * Decides whether a session is approved without asking the user.
+ *
+ * The confirmation caller is usually unknown: the platform has no API for it before Android 14 and
+ * hides it afterwards unless the caller shares its identity. The installer recorded in the session
+ * is enough in that case. The profile is matched against it, and the system only lets apps holding
+ * INSTALL_PACKAGES record a package other than their own. Without it the profile comes from the
+ * spoofable referrer, so the user has to decide. Pre-approval always needs a verified caller.
+ *
+ * A known caller that does not own the session is rejected before this point.
+ */
+internal fun shouldAutoApproveSession(
+    requestType: ConfirmationRequestType,
+    isCallerVerified: Boolean,
+    installerPackageName: String?,
+    configAutoApproveSession: Boolean,
+): Boolean = configAutoApproveSession &&
+    (isCallerVerified || requestType != ConfirmationRequestType.PRE_APPROVAL && !installerPackageName.isNullOrBlank())
 
 /**
  * Session confirmation requires biometric auth only for manual approvals of external sessions.

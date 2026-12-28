@@ -192,6 +192,11 @@
     <string name="config_show_signature_info_on_match_desc">签名一致或全新安装时，也在安装界面显示签名提示</string>
     <string name="config_show_signature_details">显示签名详情</string>
     <string name="config_show_signature_details_desc">在签名提示中显示证书摘要、已验证签名方案、警告和错误</string>
+    <string name="installer_settings_architecture_detection">架构检测</string>
+    <string name="config_show_architecture_info">显示应用架构</string>
+    <string name="config_show_architecture_info_desc">显示安装包包含的原生架构，并在更新会去掉当前架构时提醒。</string>
+    <string name="config_scan_bundle_architectures">分析拆分包架构</string>
+    <string name="config_scan_bundle_architectures_desc">扫描 APKM、XAPK 和 APKS 内的 APK。如果其中的 APK 经过压缩，解析大文件可能会变慢。关闭后，架构信息可能缺失或不完整。</string>
     <string name="config_detect_xposed_module">Xposed 模块检测</string>
     <string name="config_detect_xposed_module_desc">开启后可以检测 Xposed 模块并显示相关信息</string>
     <string name="config_quick_open_lsposed">快捷打开 LSPosed</string>
@@ -269,6 +274,13 @@
     <string name="unlock_default_installer_desc">清除锁定时授权方式应尽量与锁定时一致，否则可能无效</string>
     <string name="unlock_default_installer_success">清除成功</string>
     <string name="unlock_default_installer_failed">清除失败</string>
+    <string name="default_installer_changed_with">已改用 %1$s 变更默认安装器</string>
+    <string name="default_installer_change_failed">默认安装器变更失败：%1$s</string>
+    <string name="default_installer_lsposed_managed">默认安装器由 Xposed 模块接管，无需变更</string>
+    <string name="default_installer_unchanged">未能确认默认安装器已变更</string>
+    <string name="default_installer_no_authorizer">没有可用于变更默认安装器的授权方式</string>
+    <string name="default_installer_missing_lock_extra">请通过布尔参数 lock 指定锁定或清除默认安装器</string>
+    <string name="default_installer_timed_out">授权方式未在超时前响应</string>
     <string name="locking_default_installer">正在锁定默认安装器…</string>
     <string name="unlocking_default_installer">正在清除默认安装器…</string>
     <string name="details">详情</string>
@@ -293,9 +305,7 @@
     <string name="authorizer_customization">特权参数微调</string>
     <string name="authorizer_customization_desc">微调部分授权方式的相关参数和偏好</string>
     <string name="config_try_multiple_authorizers_on_install">智能授权</string>
-    <string name="config_try_multiple_authorizers_on_install_desc">在配置文件选择的授权方式不可用时，依次尝试已启用的授权方式</string>
-    <string name="lab_respect_platform_install_policy">遵守平台安装策略</string>
-    <string name="lab_respect_platform_install_policy_desc">安装前执行 Android 包安装器的来源权限和用户限制检查。Dhizuku 和无特权安装不可用</string>
+    <string name="config_try_multiple_authorizers_on_install_desc">在安装或卸载所选的授权方式不可用时，依次尝试已启用的授权方式</string>
     <string name="config_smart_authorizer_fallback_list">回退特权列表</string>
     <string name="config_smart_authorizer_fallback_list_desc">对回退的授权方式进行选择和排序。\n选中的授权顺序：%1$s</string>
     <string name="config_smart_authorizer_fallback_list_tip">至少选择一项，拖动可以排序</string>
@@ -322,7 +332,6 @@
     <string name="config_install_mode_ignore">忽略</string>
     <string name="config_auto_approve_session">自动批准安装会话</string>
     <string name="config_auto_approve_session_desc">静默批准目标应用的会话安装请求</string>
-    <string name="config_auto_approve_session_disabled_desc">遵守平台政策启用时不可用</string>
     <string name="config_auto_approve_session_warning">启用此开关会使该配置的作用域内 app 拥有未经用户明确授权即可静默安装的能力，请谨慎启用。</string>
     <string name="config_install_show_toast">显示 Toast</string>
     <string name="config_install_show_toast_desc">控制安装完成后是否显示 Toast</string>
@@ -331,7 +340,6 @@
     <string name="config_toast_mode_always">始终显示 Toast</string>
     <string name="config_customize_install_reason">自定义安装原因</string>
     <string name="config_customize_install_reason_desc">为新安装的应用指定安装原因。选择“用户”通常会使启动器创建桌面图标</string>
-    <string name="config_customize_install_reason_disabled_desc">遵守平台政策时，默认为“用户”</string>
     <string name="config_install_reason">安装原因</string>
     <string name="config_install_reason_unknown">未知</string>
     <string name="config_install_reason_policy">设备政策</string>
@@ -340,7 +348,6 @@
     <string name="config_install_reason_user">用户</string>
     <string name="config_customize_package_source">自定义软件包来源</string>
     <string name="config_customize_package_source_desc">指定软件包的来源，本地文件或下载文件会面临更多限制</string>
-    <string name="config_customize_package_source_disabled_desc">遵守平台政策时，根据来源自动填写</string>
     <string name="config_package_source">软件包来源</string>
     <string name="config_package_source_unspecified">未指定</string>
     <string name="config_package_source_other">其他</string>
@@ -489,6 +496,11 @@
     <string name="installer_prepare_aosp_signature">这个软件包使用了 AOSP 签名\n\n密钥：%1$s</string>
     <string name="tag_arch_32">32位应用</string>
     <string name="tag_arch_emulated">架构转译</string>
+    <string name="tag_arch_universal">多架构</string>
+    <string name="tag_arch_none">无原生代码</string>
+    <string name="installer_prepare_arch_info">原生库：%1$s</string>
+    <string name="installer_prepare_arch_none_notice">此安装包不包含原生库，不绑定特定 CPU 架构。</string>
+    <string name="installer_prepare_arch_changed_notice">已安装应用使用 %1$s 运行，而此安装包不包含该架构，更新后架构将发生变化。</string>
     <string name="installer_prepare_arch_32_notice">此应用将以 32 位模式运行。在 64 位设备上，这可能会增加内存消耗或降低性能</string>
     <string name="installer_prepare_arch_mismatch_notice">应用架构 (%1$s) 与本机 (%2$s) 不匹配，将需要转译。不保证能成功安装或运行，且可能会导致发热增加或闪退</string>
     <string name="tag_identical">相同</string>
@@ -592,7 +604,8 @@
     <string name="installer_live_channel_short_text_install_failed">安装失败</string>
     <string name="installer_uninstall_app">卸载应用</string>
     <string name="installer_uninstalling">正在卸载</string>
-    <string name="uninstall_authorizer_tip">卸载时始终使用默认配置中的授权方式</string>
+    <string name="uninstall_authorizer">卸载授权方式</string>
+    <string name="uninstall_authorizer_default">跟随默认配置</string>
     <string name="uninstall_keep_data">保留数据</string>
     <string name="uninstall_keep_data_desc">保留用户数据</string>
     <string name="uninstall_all_users">为所有用户卸载</string>
@@ -680,6 +693,7 @@
     <string name="installer_module_author_label">作者：</string>
     <string name="exception_install_failed_unknown">未知错误</string>
     <string name="exception_install_failed_all_authorizers_failed">所有授权方式尝试均失败</string>
+    <string name="exception_install_failed_result_timeout">系统未在规定时间内返回安装结果，请先确认应用是否已安装，再重新尝试</string>
     <string name="exception_resolve_failed">URI 解析失败</string>
     <string name="exception_resolve_failed_link_not_valid">该链接不包含有效的文件</string>
     <string name="exception_resolve_failed_range_required">仅流式模式需要稳定且可定位的 HTTP Range 来源</string>
@@ -745,9 +759,11 @@
     <string name="exception_uninstall_failed_internal_error">包管理服务内部错误</string>
     <string name="exception_uninstall_failed_aborted">卸载过程被用户取消</string>
     <string name="exception_uninstall_failed_device_policy">卸载操作被设备政策禁用</string>
+    <string name="exception_uninstall_failed_user_restricted">系统已阻止卸载此应用</string>
     <string name="exception_uninstall_failed_owner_blocked">卸载操作被所有者禁用</string>
     <string name="exception_uninstall_failed_used_shared_library">卸载操作被阻止，因为该应用正作为共享库使用</string>
     <string name="exception_uninstall_failed_app_pinned">卸载操作被阻止，因为该应用已固定</string>
+    <string name="exception_uninstall_failed_result_timeout">系统未在规定时间内返回卸载结果，请先确认应用是否已卸载，再重新尝试</string>
     <string name="exception_package_manager_name_not_found">找不到对应包名的应用</string>
     <string name="exception_shizuku_not_work">请激活 Sui 或 Shizuku，并授予权限</string>
     <string name="exception_dhizuku_not_work">请激活 Dhizuku，并授予权限</string>
@@ -800,6 +816,12 @@
     <string name="show_intelligent_suggestion_desc">安装失败时显示智能建议</string>
     <string name="permission_list">权限列表</string>
     <string name="permission_list_desc">查看应用请求的权限</string>
+    <string name="permission_list_added">新增 %1$d 项</string>
+    <string name="permission_list_removed">移除 %1$d 项</string>
+    <string name="permission_list_changed">新增 %1$d 项，移除 %2$d 项</string>
+    <string name="permission_added">新增</string>
+    <string name="permission_added_dangerous">新增，危险权限</string>
+    <string name="permission_removed">已移除</string>
     <string name="installer_oppo_related">OPPO 相关</string>
     <string name="installer_show_oem_special">展示 OEM 附加信息</string>
     <string name="installer_show_oem_special_desc">在安装对话框展示 OEM APK 附加信息。若应用要求的 Oplus OS SDK 版本高于设备版本，将显示错误并禁止安装。</string>
@@ -943,7 +965,6 @@
     <string name="lab_update_github_proxy_7ed">7ED 代理</string>
     <string name="lab_update_github_proxy_custom">自定义 GHProxy</string>
     <string name="lab_update_github_proxy_url">自定义 URL</string>
-    <string name="lab_unstable_features">不稳定功能</string>
     <string name="lab_compatibility">兼容性</string>
     <string name="lab_enable_abi_override">尝试转译</string>
     <string name="lab_enable_abi_override_desc">尝试安装同系列架构的二进制库，需系统支持</string>
@@ -961,6 +982,8 @@
     <string name="lab_mi_island_countdown_desc">设置 XMSF 断网时长。仅对 Shizuku 生效。请仅在明确影响时修改！</string>
     <string name="lab_tap_icon_to_share">点击图标分享安装包</string>
     <string name="lab_tap_icon_to_share_desc">在安装准备界面点击应用图标即可分享安装包</string>
+    <string name="analyzer_settings">分析器设置</string>
+    <string name="analyzer_settings_desc">设置解析安装包时检查和显示哪些信息</string>
     <string name="notification_settings">通知设置</string>
     <string name="notification_settings_desc">自定义安装进度通知的展示效果</string>
     <string name="notification_style">通知样式</string>

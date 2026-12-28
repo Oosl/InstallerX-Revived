@@ -539,7 +539,6 @@
     <string name="installer_split_name_label">Split-Name:</string>
     <string name="exception_install_parse_failed_skipped">Das Paket wurde übersprungen und sollte ignoriert werden</string>
     <string name="exception_uninstall_failed_aborted">Deinstallation vom Benutzer abgebrochen</string>
-    <string name="lab_unstable_features">Instabile Funktionen</string>
     <string name="uninstaller_settings">Deinstallationseinstellungen</string>
     <string name="uninstaller_settings_desc">Ändere die globalen Einstellungen des Deinstallations</string>
     <string name="installer_settings_auto_clear_time_never_desc">Keine Benachrichtigung über Installationserfolg</string>
@@ -560,7 +559,6 @@
     <string name="config_install_reason_device_setup">Geräteeinrichtung</string>
     <string name="config_error_package_name_empty">Paketname darf nicht leer sein</string>
     <string name="installer_notification_tap_to_disable">Benachrichtigung für den Vordergrunddienst, tippen Sie zum Deaktivieren.</string>
-    <string name="uninstall_authorizer_tip">Uninstaller verwenden Sie immer den Authorizer im Standardprofil eingestellt</string>
     <string name="uninstall_all_users_disabled">Die Deinstallation für alle Benutzer wurde deaktiviert</string>
     <string name="uninstall_system_app_disabled">Die Entfernung der System-App wurde deaktiviert</string>
     <string name="uninstall_call_uninstaller">Ruf Deinstaller an</string>

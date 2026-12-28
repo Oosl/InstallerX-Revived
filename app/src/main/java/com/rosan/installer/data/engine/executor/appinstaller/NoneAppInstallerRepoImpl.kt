@@ -45,7 +45,6 @@ class NoneAppInstallerRepoImpl(
         config: ConfigModel,
         entities: List<InstallEntity>,
         metadata: InstallMetadata,
-        respectPlatformInstallPolicy: Boolean,
         blacklist: List<String>,
         sharedUserIdBlacklist: List<String>,
         sharedUserIdExemption: List<String>,
@@ -126,7 +125,8 @@ class NoneAppInstallerRepoImpl(
 
                 PackageManagerUtil.installResultVerify(context, receiver)
             } catch (e: Exception) {
-                session?.abandon()
+                // Cleanup must not hide why the installation failed.
+                session?.runCatching { abandon() }?.onFailure(e::addSuppressed)
                 throw e
             } finally {
                 session?.close()
