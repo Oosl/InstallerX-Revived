@@ -1,0 +1,5 @@
+- Add workflow_dispatch trigger to preview release (Oosl)
+- Update version to 26.12.xxx in module.prop (Oosl)
+- Update git push command to use GitHub CLI credentials (Oosl)
+- miuix临时切到可用且无破坏性变更版本 (Oosl)
+- 更新依赖测试编译 (Oosl)
