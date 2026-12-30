@@ -984,8 +984,6 @@
     <string name="lab_enable_abi_override_desc">Aynı mimari ailesindeki yerel kitaplıkları yüklemeyi dene. Sistemin desteklemesi gerekir</string>
     <string name="lab_try_different_architecture">Diğer mimariler</string>
     <string name="lab_try_different_architecture_desc">Diğer mimari ailelerine ait yerel kitaplıkları da yüklemeyi dener</string>
-    <string name="theme_settings_miuix_os3">OS3</string>
-    <string name="theme_settings_miuix_os4">OS4</string>
     <string name="default_installer_changed_with">Varsayılan yükleyici, %1$s kullanılarak değiştirildi</string>
     <string name="default_installer_change_failed">Varsayılan yükleyici değiştirilemedi: %1$s</string>
     <string name="default_installer_lsposed_managed">Xposed modülü varsayılan yükleyiciyi yönettiği için değiştirilecek bir şey yok</string>
@@ -1001,10 +999,14 @@
     <string name="network_app_name_resources">APK kaynakları</string>
     <string name="network_app_name_server_desc">Daha hızlı analiz için sunucu dosya adını kullanın.</string>
     <string name="network_app_name_resources_desc">Uygulama adını APK kaynaklarından okuyun. Analiz daha yavaş olabilir.</string>
-    <string name="theme_settings_miuix_os_version">Miuix arayüzü sürümü</string>
     <string name="exception_install_failed_result_timeout">Sistem, yükleme sonucunu zamanında bildirmedi. Tekrar denemeden önce uygulamanın önceden yüklü olup olmadığını kontrol edin</string>
     <string name="exception_uninstall_failed_result_timeout">Sistem, kaldırma işleminin sonucunu zamanında bildirmedi. Tekrar denemeden önce uygulamanın önceden kaldırılıp kaldırılmadığını kontrol edin</string>
     <string name="lab_shizuku_non_adb_install">Shizuku ADB olmayan yükleme arka ucu</string>
     <string name="lab_shizuku_non_adb_install_desc">ADB kurulumlarında ROM kısıtlamalarını aşmayı deneyin. Shizuku gereklidir; yalnızca mevcut kullanıcı için geçerlidir.</string>
     <string name="network_load_app_icon">Uygulama simgesini yükle</string>
+    <string name="installer_settings_architecture_detection">Mimari Tespiti</string>
+    <string name="config_show_architecture_info">Uygulama mimarisini göster</string>
+    <string name="config_show_architecture_info_desc">Paket içindeki yerel mimarileri gösterin ve bir güncelleme kullanımda olan mimariyi kaldırdığında uyarı verin.</string>
+    <string name="config_scan_bundle_architectures">Bölünmüş paket mimarilerini analiz et</string>
+    <string name="config_scan_bundle_architectures_desc">APKM, XAPK ve APKS dosyalarının içindeki APK\'leri tarayın. Sıkıştırılmış APK\'ler içeren büyük dosyaların analizi daha uzun sürebilir. Kapalıyken, mimari bilgileri eksik veya tamamlanmamış olabilir.</string>
 </resources>
